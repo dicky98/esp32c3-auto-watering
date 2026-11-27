@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Arduino / PlatformIO build artifacts
+build/
+*.hex
+*.bin
+*.elf
+*.map
+.pio/
+.vscode/
+
+# Editors
+*.swp
+*~
