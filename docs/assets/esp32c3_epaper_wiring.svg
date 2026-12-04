@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 360" width="880" height="360" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="w-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,1 L6,3.5 L0,6 Z" fill="#dc2626" />
+    </marker>
+    <marker id="w-blue" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,1 L6,3.5 L0,6 Z" fill="#2563eb" />
+    </marker>
+    <marker id="w-teal" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,1 L6,3.5 L0,6 Z" fill="#0d9488" />
+    </marker>
+    <marker id="w-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,1 L6,3.5 L0,6 Z" fill="#d97706" />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="880" height="360" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" />
+
+  <!-- 模块 1：ESP32-C3 SuperMini -->
+  <rect x="16" y="14" width="216" height="306" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+  <path d="M16,24 a10,10 0 0,1 10,-10 h196 a10,10 0 0,1 10,10 v26 h-216 z" fill="#eff6ff" />
+  <line x1="16" y1="50" x2="232" y2="50" stroke="#bfdbfe" stroke-width="1" />
+  <text x="124" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">ESP32-C3 SuperMini</text>
+
+  <text x="220" y="74" text-anchor="end" font-size="12" font-weight="600" fill="#dc2626">3V3 · 左3</text>
+  <text x="220" y="104" text-anchor="end" font-size="12" fill="#64748b">GND · 左2</text>
+  <text x="220" y="134" text-anchor="end" font-size="12" font-weight="600" fill="#2563eb">GPIO6 (SPI2 CLK · 右2)</text>
+  <text x="220" y="164" text-anchor="end" font-size="12" font-weight="600" fill="#2563eb">GPIO7 (SPI2 MOSI · 右3)</text>
+  <text x="220" y="194" text-anchor="end" font-size="12" font-weight="600" fill="#2563eb">GPIO10 (SPI2 CS · 右6)</text>
+  <text x="220" y="224" text-anchor="end" font-size="12" font-weight="600" fill="#0d9488">GPIO5 (右1 / 共存改0)</text>
+  <text x="220" y="254" text-anchor="end" font-size="12" font-weight="600" fill="#0d9488">GPIO3 (普通IO · 左5)</text>
+  <text x="220" y="284" text-anchor="end" font-size="12" font-weight="600" fill="#d97706">GPIO1 (输入IO · 左7)</text>
+
+  <rect x="28" y="294" width="192" height="18" rx="4" fill="#f8fafc" />
+  <text x="124" y="307" text-anchor="middle" font-size="12" fill="#475569">避开 Strapping 脚: 2 / 8 / 9</text>
+
+  <!-- 连线 1：C3 -> 驱动底板 -->
+  <line x1="232" y1="70" x2="322" y2="70" stroke="#dc2626" stroke-width="2" marker-end="url(#w-red)" />
+  <text x="280" y="64" text-anchor="middle" font-size="12" fill="#dc2626">3.3V</text>
+
+  <line x1="232" y1="100" x2="328" y2="100" stroke="#64748b" stroke-width="1.8" />
+  <text x="280" y="94" text-anchor="middle" font-size="12" fill="#64748b">共地</text>
+
+  <line x1="232" y1="130" x2="322" y2="130" stroke="#2563eb" stroke-width="2" marker-end="url(#w-blue)" />
+  <text x="280" y="124" text-anchor="middle" font-size="12" fill="#2563eb">SCK</text>
+
+  <line x1="232" y1="160" x2="322" y2="160" stroke="#2563eb" stroke-width="2" marker-end="url(#w-blue)" />
+  <text x="280" y="154" text-anchor="middle" font-size="12" fill="#2563eb">MOSI</text>
+
+  <line x1="232" y1="190" x2="322" y2="190" stroke="#2563eb" stroke-width="2" marker-end="url(#w-blue)" />
+  <text x="280" y="184" text-anchor="middle" font-size="12" fill="#2563eb">CS</text>
+
+  <line x1="232" y1="220" x2="322" y2="220" stroke="#0d9488" stroke-width="2" marker-end="url(#w-teal)" />
+  <text x="280" y="214" text-anchor="middle" font-size="12" fill="#0d9488">D/C</text>
+
+  <line x1="232" y1="250" x2="322" y2="250" stroke="#0d9488" stroke-width="2" marker-end="url(#w-teal)" />
+  <text x="280" y="244" text-anchor="middle" font-size="12" fill="#0d9488">RST</text>
+
+  <line x1="328" y1="280" x2="238" y2="280" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#w-amber)" />
+  <text x="280" y="274" text-anchor="middle" font-size="12" fill="#d97706">忙状态</text>
+
+  <!-- 模块 2：微雪 / 佳显 SPI 驱动底板 -->
+  <rect x="328" y="14" width="232" height="306" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.8" />
+  <path d="M328,24 a10,10 0 0,1 10,-10 h212 a10,10 0 0,1 10,10 v26 h-232 z" fill="#f0fdfa" />
+  <line x1="328" y1="50" x2="560" y2="50" stroke="#99f6e4" stroke-width="1" />
+  <text x="444" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">微雪 / 佳显 SPI 驱动底板</text>
+
+  <text x="340" y="74" font-size="12" font-weight="700" fill="#dc2626">VCC</text>
+  <text x="340" y="104" font-size="12" font-weight="600" fill="#64748b">GND</text>
+  <text x="340" y="134" font-size="12" font-weight="700" fill="#2563eb">CLK</text>
+  <text x="340" y="164" font-size="12" font-weight="700" fill="#2563eb">DIN</text>
+  <text x="340" y="194" font-size="12" font-weight="700" fill="#2563eb">CS</text>
+  <text x="340" y="224" font-size="12" font-weight="700" fill="#0d9488">DC</text>
+  <text x="340" y="254" font-size="12" font-weight="700" fill="#0d9488">RST</text>
+  <text x="340" y="284" font-size="12" font-weight="700" fill="#d97706">BUSY</text>
+
+  <rect x="394" y="58" width="154" height="24" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+  <text x="471" y="74" text-anchor="middle" font-size="12" fill="#0f172a">3.3V 逻辑供电</text>
+
+  <path d="M376,70 L384,70 L384,100 L394,100" fill="none" stroke="#dc2626" stroke-width="1.6" />
+  <rect x="394" y="88" width="154" height="24" rx="5" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2" />
+  <text x="471" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="#d97706">Boost 升压 (±15~20V)</text>
+
+  <rect x="394" y="120" width="154" height="108" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+  <text x="471" y="164" text-anchor="middle" font-size="12" fill="#0f172a">SPI 信号直通</text>
+  <text x="471" y="186" text-anchor="middle" font-size="12" fill="#475569">&amp; 电平保护 (TXS0108E)</text>
+
+  <rect x="394" y="236" width="154" height="26" rx="5" fill="#f0fdfa" stroke="#5eead4" stroke-width="1" />
+  <text x="471" y="253" text-anchor="middle" font-size="12" fill="#0f172a">Clever Reset (2ms)</text>
+
+  <line x1="554" y1="280" x2="378" y2="280" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" />
+
+  <rect x="340" y="294" width="208" height="18" rx="4" fill="#f8fafc" />
+  <text x="444" y="307" text-anchor="middle" font-size="12" fill="#475569">BS=0 (4线SPI) · RESE 匹配IC</text>
+
+  <!-- 连线 2：底板 -> E Ink 24-Pin 裸屏 -->
+  <line x1="560" y1="70" x2="646" y2="70" stroke="#dc2626" stroke-width="1.8" marker-end="url(#w-red)" />
+  <line x1="560" y1="100" x2="646" y2="100" stroke="#d97706" stroke-width="2.6" marker-end="url(#w-amber)" />
+  <text x="606" y="94" text-anchor="middle" font-size="12" font-weight="600" fill="#d97706">±15~20V</text>
+
+  <line x1="560" y1="130" x2="646" y2="130" stroke="#2563eb" stroke-width="1.8" marker-end="url(#w-blue)" />
+  <line x1="560" y1="160" x2="646" y2="160" stroke="#2563eb" stroke-width="1.8" marker-end="url(#w-blue)" />
+  <line x1="560" y1="190" x2="646" y2="190" stroke="#2563eb" stroke-width="1.8" marker-end="url(#w-blue)" />
+  <line x1="560" y1="220" x2="646" y2="220" stroke="#0d9488" stroke-width="1.8" marker-end="url(#w-teal)" />
+  <line x1="560" y1="250" x2="646" y2="250" stroke="#0d9488" stroke-width="1.8" marker-end="url(#w-teal)" />
+  <line x1="652" y1="280" x2="566" y2="280" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#w-amber)" />
+
+  <!-- 模块 3：E Ink 24-Pin 裸屏 -->
+  <rect x="652" y="14" width="212" height="306" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8" />
+  <path d="M652,24 a10,10 0 0,1 10,-10 h192 a10,10 0 0,1 10,10 v26 h-212 z" fill="#fffbeb" />
+  <line x1="652" y1="50" x2="864" y2="50" stroke="#fde68a" stroke-width="1" />
+  <text x="758" y="36" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">E Ink 24-Pin 裸屏 (COG)</text>
+
+  <text x="662" y="74" font-size="12" font-weight="600" fill="#dc2626">P15/16 VDDIO/VCI (3.3V)</text>
+  <text x="662" y="104" font-size="12" font-weight="600" fill="#d97706">P2/3/5/20~24 高压升压</text>
+  <text x="662" y="134" font-size="12" font-weight="600" fill="#2563eb">P13 SCL (SPI 时钟)</text>
+  <text x="662" y="164" font-size="12" font-weight="600" fill="#2563eb">P14 SDA (单向输入)</text>
+  <text x="662" y="194" font-size="12" font-weight="600" fill="#2563eb">P12 CS# (低有效片选)</text>
+  <text x="662" y="224" font-size="12" font-weight="600" fill="#0d9488">P11 D/C# (数据/命令)</text>
+  <text x="662" y="254" font-size="12" font-weight="600" fill="#0d9488">P10 RES# (低有效复位)</text>
+  <text x="662" y="284" font-size="12" font-weight="600" fill="#d97706">P9 BUSY (忙状态输出)</text>
+
+  <rect x="664" y="294" width="188" height="18" rx="4" fill="#f8fafc" />
+  <text x="758" y="307" text-anchor="middle" font-size="12" fill="#475569">0.5mm 间距 FPC · 无需 MISO</text>
+
+  <!-- 底部图例 -->
+  <circle cx="24" cy="340" r="5" fill="#dc2626" />
+  <text x="34" y="344" font-size="12" fill="#475569">3.3V 电源</text>
+
+  <circle cx="116" cy="340" r="5" fill="#2563eb" />
+  <text x="126" y="344" font-size="12" fill="#475569">SPI 总线 (SCK/MOSI/CS)</text>
+
+  <circle cx="294" cy="340" r="5" fill="#0d9488" />
+  <text x="304" y="344" font-size="12" fill="#475569">控制线 (DC/RST)</text>
+
+  <circle cx="426" cy="340" r="5" fill="#d97706" />
+  <text x="436" y="344" font-size="12" fill="#475569">±15~20V 高压 &amp; BUSY 反馈</text>
+
+  <text x="864" y="344" text-anchor="end" font-size="12" font-family="monospace" fill="#0f172a">SPI.begin(6, -1, 7, 10);</text>
+</svg>

@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32-C3 SuperMini × 墨水屏 实物接口拆解与 8 根杜邦线交互核对</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --chart-2: #0d9488;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --content: #0f172a;
+        --border: #334155;
+        --card-border: #334155;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --chart-2: #2dd4bf;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --content: #0f172a;
+      --border: #334155;
+      --card-border: #334155;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --chart-2: #2dd4bf;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 32px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--primary);
+    }
+    .btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .photo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .photo-card {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .photo-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    .photo-caption {
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--fg);
+      line-height: 1.6;
+    }
+    .photo-caption strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+    .muted-note {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 12px;
+    }
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .svg-wrap svg {
+      width: 100%;
+      min-width: 760px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+    .wire-group {
+      cursor: pointer;
+      transition: opacity 160ms ease;
+    }
+    .wire-path {
+      transition: stroke-width 160ms ease, opacity 160ms ease, filter 160ms ease;
+    }
+    .dimmed {
+      opacity: 0.2;
+    }
+    .active-glow {
+      filter: drop-shadow(0 0 4px currentColor);
+    }
+    .cursor-pointer { cursor: pointer; }
+    .readout-bar {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 40px;
+    }
+    .readout-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--muted);
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--card-border);
+      vertical-align: top;
+      line-height: 1.55;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--content);
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: var(--content);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <h1 class="title">ESP32-C3 SuperMini × 墨水屏：实物接口拆解与 8 根杜邦线交互核对</h1>
+        <p class="subtitle">纯离线交互图解页 · 看清 24-pin 软排线如何经过蓝色底板变成 8 根杜邦线直插 ESP32-C3</p>
+      </div>
+      <div class="btn-group">
+        <a class="btn" href="./esp32_epaper_architecture.html">查看三层架构与 24-Pin 定义图</a>
+        <button id="btn-theme" type="button" class="btn">切换深/浅主题</button>
+      </div>
+    </div>
+
+    <!-- Section 1: Physical Structure Illustrations -->
+    <section class="panel">
+      <h2 class="section-title">一、实物形态拆解：为什么 24-pin 软排线不用直接插 ESP32-C3？</h2>
+      <div class="photo-grid">
+        <div class="photo-card">
+          <img src="./assets/epaper_bare_vs_module.jpg" alt="E Ink 24-pin 裸屏与微雪蓝色驱动底板背面结构对比示意图" />
+          <div class="photo-caption">
+            <strong>1. 裸屏 vs. 微雪模组背面（24 脚 → 8 脚转换现场）</strong>
+            左侧裸屏只带一根极细的橘色 <code>24-pin</code>（<code>0.5 mm</code> 间距）软排线，没有升压电路，不能直插杜邦线；右侧微雪模组把橘色排线反折扣进蓝色底板的 <code>24-pin ZIF 卡扣座</code>，板上的方形电感、MOS 管与米黄色高压电容自消化掉 <strong>15 脚</strong>，只把通信与 <code>3.3V</code> 电源合并成 <strong>8 根线</strong>引出到板边白色 <code>PH2.0</code> 插座。
+          </div>
+        </div>
+        <div class="photo-card">
+          <img src="./assets/esp32c3_epaper_dupont_wiring.jpg" alt="ESP32-C3 SuperMini 通过 8 根彩虹杜邦线和白色 PH2.0 插头连接墨水屏模组示意图" />
+          <div class="photo-caption">
+            <strong>2. 为什么能用 8 根杜邦线直插 ESP32-C3 SuperMini？</strong>
+            买模组附送一根“一头白色 8 针 <code>PH2.0</code> 插头、另一头散开为 8 个黑色 <code>2.54 mm</code> 杜邦母头”的彩虹线（WeAct / <code>DESPI-C02</code> 则直接焊出 8 根公排针）。这 8 个母头刚好直接插在 ESP32-C3 SuperMini 两侧的 16 根标准 <code>2.54 mm</code> 公排针上，占掉一半引脚，其余引脚可继续接传感器与水泵。
+          </div>
+        </div>
+      </div>
+      <p class="muted-note">
+        注：以上两张为实物结构示意渲染图（实操接线时，8 个杜邦母头按具体 GPIO 分布分散插在 C3 左右两排排针上），动手接线请务必以手中 PCB 丝印为准。
+      </p>
+    </section>
+
+    <!-- Section 2: Interactive Wire Tracer -->
+    <section class="panel">
+      <h2 class="section-title">二、交互式逐根核对：ESP32-C3 ↔ 8 根杜邦线 ↔ 24-Pin 软排线</h2>
+      <div class="toolbar">
+        <div class="btn-group">
+          <button id="btn-mode-standalone" type="button" class="btn active">独立测试接法 (DC=GPIO5)</button>
+          <button id="btn-mode-watering" type="button" class="btn">兼容自动浇水项目 (DC=GPIO0)</button>
+        </div>
+        <div class="btn-group">
+          <span style="color: var(--muted);">点击任意彩色连线或右侧蓝板区</span>
+          <button id="btn-reset" type="button" class="btn">显示全部</button>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg
+          id="tracer-svg"
+          viewBox="0 0 920 296"
+          role="img"
+          aria-label="ESP32-C3 SuperMini 经由 8 根杜邦线和 PH2.0 插头连接微雪驱动底板与 24-pin 墨水屏软排线的物理映射图"
+        >
+          <defs>
+            <linearGradient id="fpcGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#d97706" />
+              <stop offset="50%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#b45309" />
+            </linearGradient>
+            <linearGradient id="bluePcbGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1d4ed8" />
+              <stop offset="100%" stop-color="#1e3a8a" />
+            </linearGradient>
+          </defs>
+
+          <text x="140" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">
+            ESP32-C3 SuperMini (16 针 2.54mm)
+          </text>
+          <text x="360" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">
+            8 根彩虹杜邦线 ↔ 白色 PH2.0 插头
+          </text>
+          <text x="694" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">
+            微雪驱动底板背面 (24 脚 → 8 脚)
+          </text>
+
+          <!-- LEFT: ESP32-C3 SuperMini PCB -->
+          <g id="c3-board">
+            <rect x="64" y="48" width="152" height="218" rx="8" fill="#18181b" stroke="#52525b" stroke-width="1.5" />
+            <rect x="115" y="40" width="50" height="20" rx="4" fill="#d4d4d8" stroke="#71717a" stroke-width="1.2" />
+            <text x="140" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#18181b">USB-C</text>
+            <rect x="130" y="132" width="20" height="20" rx="3" fill="#27272a" stroke="#3f3f46" stroke-width="1" opacity="0.55" />
+            <rect x="120" y="242" width="40" height="14" rx="2" fill="#dc2626" opacity="0.88" />
+            <text x="140" y="253" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">天线</text>
+
+            <g id="c3-pins-left" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+              <circle cx="76" cy="74" r="4.5" fill="#fbbf24" stroke="#78350f" stroke-width="1" />
+              <text x="86" y="78" fill="#a1a1aa">5V</text>
+
+              <circle id="pin-GND" cx="76" cy="98" r="5" fill="#fbbf24" stroke="#64748b" stroke-width="2" />
+              <text x="86" y="102" fill="#f8fafc" font-weight="700">GND</text>
+
+              <circle id="pin-3V3" cx="76" cy="122" r="5" fill="#fbbf24" stroke="#ef4444" stroke-width="2" />
+              <text x="86" y="126" fill="#fca5a5" font-weight="700">3V3</text>
+
+              <circle id="pin-GPIO4" cx="76" cy="146" r="4.5" fill="#fbbf24" stroke="#78350f" stroke-width="1" />
+              <text id="lbl-GPIO4" x="86" y="150" fill="#a1a1aa">GPIO4</text>
+
+              <circle id="pin-GPIO3" cx="76" cy="170" r="5" fill="#fbbf24" stroke="#06b6d4" stroke-width="2" />
+              <text x="86" y="174" fill="#67e8f9" font-weight="700">GPIO3</text>
+
+              <circle cx="76" cy="194" r="4.5" fill="#52525b" stroke="#3f3f46" stroke-width="1" />
+              <text x="86" y="198" fill="#71717a">IO2*</text>
+
+              <circle id="pin-GPIO1" cx="76" cy="218" r="5" fill="#fbbf24" stroke="#a855f7" stroke-width="2" />
+              <text x="86" y="222" fill="#d8b4fe" font-weight="700">GPIO1</text>
+
+              <circle id="pin-GPIO0" cx="76" cy="242" r="4.5" fill="#fbbf24" stroke="#78350f" stroke-width="1" />
+              <text id="lbl-GPIO0" x="86" y="246" fill="#a1a1aa">GPIO0</text>
+            </g>
+
+            <g id="c3-pins-right" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" text-anchor="end">
+              <circle id="pin-GPIO5" cx="204" cy="74" r="5" fill="#fbbf24" stroke="#10b981" stroke-width="2" />
+              <text id="lbl-GPIO5" x="194" y="78" fill="#6ee7b7" font-weight="700">GPIO5</text>
+
+              <circle id="pin-GPIO6" cx="204" cy="98" r="5" fill="#fbbf24" stroke="#eab308" stroke-width="2" />
+              <text x="194" y="102" fill="#fde047" font-weight="700">GPIO6</text>
+
+              <circle id="pin-GPIO7" cx="204" cy="122" r="5" fill="#fbbf24" stroke="#3b82f6" stroke-width="2" />
+              <text x="194" y="126" fill="#93c5fd" font-weight="700">GPIO7</text>
+
+              <circle cx="204" cy="146" r="4.5" fill="#52525b" stroke="#3f3f46" stroke-width="1" />
+              <text x="194" y="150" fill="#71717a">IO8*</text>
+
+              <circle cx="204" cy="170" r="4.5" fill="#52525b" stroke="#3f3f46" stroke-width="1" />
+              <text x="194" y="174" fill="#71717a">IO9*</text>
+
+              <circle id="pin-GPIO10" cx="204" cy="194" r="5" fill="#fbbf24" stroke="#f97316" stroke-width="2" />
+              <text x="194" y="198" fill="#fdba74" font-weight="700">GPIO10</text>
+
+              <circle cx="204" cy="218" r="4.5" fill="#fbbf24" stroke="#78350f" stroke-width="1" />
+              <text x="194" y="222" fill="#a1a1aa">IO20</text>
+
+              <circle cx="204" cy="242" r="4.5" fill="#fbbf24" stroke="#78350f" stroke-width="1" />
+              <text x="194" y="246" fill="#a1a1aa">IO21</text>
+            </g>
+          </g>
+
+          <!-- RIGHT: Waveshare Blue PCB + White PH2.0 Socket + 24-Pin ZIF + Orange FPC + Bare Panel -->
+          <g id="waveshare-board">
+            <rect x="780" y="42" width="128" height="236" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+            <rect x="794" y="54" width="102" height="212" rx="3" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" />
+            <text x="850" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">E Ink 裸屏</text>
+            <text x="850" y="166" text-anchor="middle" font-size="12" fill="#475569">24-pin</text>
+            <text x="850" y="183" text-anchor="middle" font-size="12" fill="#475569">0.5mm 排线</text>
+
+            <rect x="484" y="34" width="332" height="252" rx="8" fill="url(#bluePcbGrad)" stroke="#1e40af" stroke-width="1.5" />
+            <circle cx="497" cy="47" r="5" fill="#1e3a8a" stroke="#fbbf24" stroke-width="2" />
+            <circle cx="803" cy="47" r="5" fill="#1e3a8a" stroke="#fbbf24" stroke-width="2" />
+            <circle cx="497" cy="273" r="5" fill="#1e3a8a" stroke="#fbbf24" stroke-width="2" />
+            <circle cx="803" cy="273" r="5" fill="#1e3a8a" stroke="#fbbf24" stroke-width="2" />
+
+            <path
+              d="M 816,74 C 846,74 846,246 816,246 L 722,246 L 722,74 Z"
+              fill="url(#fpcGrad)"
+              stroke="#92400e"
+              stroke-width="1.2"
+            />
+            <g stroke="#78350f" stroke-width="0.8" opacity="0.45">
+              <line x1="726" y1="84" x2="824" y2="84" />
+              <line x1="726" y1="96" x2="828" y2="96" />
+              <line x1="726" y1="108" x2="831" y2="108" />
+              <line x1="726" y1="120" x2="833" y2="120" />
+              <line x1="726" y1="132" x2="834" y2="132" />
+              <line x1="726" y1="144" x2="835" y2="144" />
+              <line x1="726" y1="156" x2="835" y2="156" />
+              <line x1="726" y1="168" x2="835" y2="168" />
+              <line x1="726" y1="180" x2="834" y2="180" />
+              <line x1="726" y1="192" x2="833" y2="192" />
+              <line x1="726" y1="204" x2="831" y2="204" />
+              <line x1="726" y1="216" x2="828" y2="216" />
+              <line x1="726" y1="228" x2="824" y2="228" />
+              <line x1="726" y1="238" x2="820" y2="238" />
+            </g>
+            <text x="774" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#451a03">24-pin</text>
+            <text x="774" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="#451a03">软排线</text>
+
+            <rect x="692" y="48" width="32" height="222" rx="3" fill="#f8fafc" stroke="#334155" stroke-width="1.5" />
+            <rect x="708" y="54" width="12" height="210" rx="2" fill="#18181b" />
+            <text x="701" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a" transform="rotate(-90 701 160)">
+              24-pin ZIF 卡扣座
+            </text>
+
+            <rect x="466" y="48" width="32" height="176" rx="4" fill="#f8fafc" stroke="#475569" stroke-width="1.5" />
+            <text x="482" y="44" text-anchor="middle" font-size="12" font-weight="600" fill="#e0f2fe">PH2.0</text>
+
+            <g id="internal-15-zone" class="cursor-pointer">
+              <rect
+                id="internal-15-box"
+                x="508"
+                y="229"
+                width="176"
+                height="48"
+                rx="6"
+                fill="#0f172a"
+                fill-opacity="0.72"
+                stroke="#fbbf24"
+                stroke-width="1.4"
+                stroke-dasharray="4 2"
+              />
+              <line x1="684" y1="242" x2="692" y2="242" stroke="#fbbf24" stroke-width="2" />
+              <line x1="684" y1="254" x2="692" y2="254" stroke="#fbbf24" stroke-width="2" />
+              <line x1="684" y1="266" x2="692" y2="266" stroke="#fbbf24" stroke-width="2" />
+              <text x="596" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#fde047">
+                板内消化 15 脚 (不接 C3)
+              </text>
+              <text x="596" y="266" text-anchor="middle" font-size="12" fill="#e0f2fe">
+                升压电感 · 高压电容 · BS1
+              </text>
+            </g>
+          </g>
+
+          <g id="wires-layer"></g>
+        </svg>
+      </div>
+
+      <div id="readout-bar" class="readout-bar">
+        <span id="readout-text">点击任意一根彩色杜邦线或右侧「板内消化 15 脚」区，核对 24-pin 排线如何变成 8 根杜邦线直插 ESP32-C3。</span>
+        <span id="readout-badge" class="readout-badge">共 8 根杜邦线 · 占 C3 半数引脚</span>
+      </div>
+    </section>
+
+    <!-- Section 3: Is 24-pin Mandatory? -->
+    <section class="panel">
+      <h2 class="section-title">三、速查卡：24-pin 排线是必须的吗？不用它直接连墨水屏是怎么接的？</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>常见硬件形态</th>
+              <th>24-pin 排线去哪了？</th>
+              <th>你实际怎么接 / 怎么用？</th>
+              <th>典型产品代表</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>① 带底板 SPI 模组 / HAT</strong></td>
+              <td>还在，但厂家已反折插进背面蓝板 ZIF 座</td>
+              <td>只需接 <strong>8 根杜邦线</strong>（PH2.0 转杜邦或 2.54mm 排针）直插 ESP32-C3</td>
+              <td>微雪 e-Paper Module、WeAct 墨水屏模组</td>
+            </tr>
+            <tr>
+              <td><strong>② ESP32 墨水屏一体板</strong></td>
+              <td>藏在主板背面 / 外壳内直插板载 FPC 座</td>
+              <td><strong>0 根杜邦线</strong>，直接插一根 <strong>USB-C 数据线</strong>烧录代码即显示</td>
+              <td>LilyGO T5 系列、M5Paper / M5CoreInk、微雪 ESP32 驱动板</td>
+            </tr>
+            <tr>
+              <td><strong>③ 智能串口 / USB 墨水屏</strong></td>
+              <td>封在底板背面，板载独立 MCU/TCON 接管</td>
+              <td>仅用 <strong>4 根 UART 串口线</strong>（<code>VCC/GND/TX/RX</code>）或 USB 发指令刷图</td>
+              <td>微雪 4.3" UART 串口屏、<code>IT8951</code> USB/SPI 驱动屏</td>
+            </tr>
+            <tr>
+              <td><strong>④ 量产整合单板 / 热压焊</strong></td>
+              <td>直接插进或通过 <strong>Hot-Bar 热压焊</strong>焊死在主控 PCB 上（部分小/段码屏用 14~20 pin 或斑马条）</td>
+              <td>把 ESP32-C3 + 升压电路 + FPC 接口画在同一块板上，<strong>无转接板也无杜邦线</strong></td>
+              <td>超市电子价签 (ESL)、墨水屏温湿度计、电子工牌</td>
+            </tr>
+            <tr>
+              <td><strong>⑤ 大尺寸 33~40-pin 并口裸屏</strong></td>
+              <td><strong>物理接口不是 24-pin</strong>，而是高速并行 FPC 排线</td>
+              <td>需外挂 <code>IT8951</code> 桥接板转 SPI，或用 <code>ESP32-S3</code>（16-bit 并口 + PMIC）直驱；C3 引脚不够</td>
+              <td>Kindle 拆机/电子书 6" ~ 13.3" 灰阶屏（如 <code>ED060SC4</code>）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted-note">
+        核心规律：玻璃面板到 PCB 之间的物理引出（FPC 排线或斑马条）以及 <code>±15~20V</code> 升压电路在物理上<strong>不能省</strong>；但你可以根据购买形态，省掉“自己插 24-pin 排线”，甚至连“8 根杜邦线”也一并省掉（如无源 NFC 墨水屏用手机贴近取电即可换图，0 根物理接线）。
+      </p>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const MODE_STANDALONE = "standalone";
+      const MODE_WATERING = "watering";
+      let currentMode = MODE_STANDALONE;
+      let selectedId = null;
+
+      const PH_START_Y = 60;
+      const PH_STEP_Y = 22;
+
+      const WIRES = [
+        {
+          id: "VCC",
+          num: 1,
+          color: "#ef4444",
+          pillText: "#ffffff",
+          c3Pin: "3V3",
+          c3X: 76,
+          c3Y: 122,
+          routeLane: "top-outer",
+          fpcLabel: "Pin 15+16",
+          fpcNote: "FPC Pin 15 (VDDIO) + Pin 16 (VCI) 在蓝板内部合并为 1 根 3.3V，同时供电给逻辑和升压电路。",
+          dupontTip: "红线 · 3.3V 供电（切勿接 5V 引脚！）"
+        },
+        {
+          id: "GND",
+          num: 2,
+          color: "#64748b",
+          pillText: "#ffffff",
+          c3Pin: "GND",
+          c3X: 76,
+          c3Y: 98,
+          routeLane: "top-inner",
+          fpcLabel: "Pin 17",
+          fpcNote: "FPC Pin 17 (VSS) 公共参考地，与板内升压电路及 C3 共地。",
+          dupontTip: "黑/灰线 · 公共地线 (GND)"
+        },
+        {
+          id: "DIN",
+          num: 3,
+          color: "#3b82f6",
+          pillText: "#ffffff",
+          c3Pin: "GPIO7",
+          c3X: 204,
+          c3Y: 122,
+          routeLane: "direct",
+          fpcLabel: "Pin 14",
+          fpcNote: "FPC Pin 14 (SDA / MOSI)：ESP32-C3 原生 SPI2 数据输出脚。",
+          dupontTip: "蓝线 · SPI 数据线 (MOSI → GPIO7)"
+        },
+        {
+          id: "CLK",
+          num: 4,
+          color: "#eab308",
+          pillText: "#0f172a",
+          c3Pin: "GPIO6",
+          c3X: 204,
+          c3Y: 98,
+          routeLane: "direct",
+          fpcLabel: "Pin 13",
+          fpcNote: "FPC Pin 13 (SCL / SCLK)：ESP32-C3 原生 SPI2 时钟脚。",
+          dupontTip: "黄线 · SPI 时钟线 (CLK → GPIO6)"
+        },
+        {
+          id: "CS",
+          num: 5,
+          color: "#f97316",
+          pillText: "#0f172a",
+          c3Pin: "GPIO10",
+          c3X: 204,
+          c3Y: 194,
+          routeLane: "direct",
+          fpcLabel: "Pin 12",
+          fpcNote: "FPC Pin 12 (CS#)：片选低电平有效，选中当前屏幕。",
+          dupontTip: "橙线 · SPI 片选线 (CS → GPIO10)"
+        },
+        {
+          id: "DC",
+          num: 6,
+          color: "#10b981",
+          pillText: "#0f172a",
+          c3PinStandalone: "GPIO5",
+          c3XStandalone: 204,
+          c3YStandalone: 74,
+          routeLaneStandalone: "direct",
+          c3PinWatering: "GPIO0",
+          c3XWatering: 76,
+          c3YWatering: 242,
+          routeLaneWatering: "bottom-inner",
+          fpcLabel: "Pin 11",
+          fpcNote: "FPC Pin 11 (D/C#)：区分传给屏幕的是控制命令还是像素位图数据。",
+          dupontTipStandalone: "绿线 · 命令/数据切换 (独立测试接 GPIO5)",
+          dupontTipWatering: "绿线 · 命令/数据切换 (避开水泵 GPIO5，改接 GPIO0)"
+        },
+        {
+          id: "RST",
+          num: 7,
+          color: "#06b6d4",
+          pillText: "#0f172a",
+          c3Pin: "GPIO3",
+          c3X: 76,
+          c3Y: 170,
+          routeLane: "bottom-mid",
+          fpcLabel: "Pin 10",
+          fpcNote: "FPC Pin 10 (RES#)：硬件复位引脚，低电平复位屏幕驱动 IC。",
+          dupontTip: "青/白线 · 硬件复位 (RST → GPIO3)"
+        },
+        {
+          id: "BUSY",
+          num: 8,
+          color: "#a855f7",
+          pillText: "#ffffff",
+          c3Pin: "GPIO1",
+          c3X: 76,
+          c3Y: 218,
+          routeLane: "bottom-outer",
+          fpcLabel: "Pin 9",
+          fpcNote: "FPC Pin 9 (BUSY)：唯一从屏幕回传给 C3 的状态脚，高/忙时等待刷新完成。",
+          dupontTip: "紫线 · 忙状态反馈 (BUSY → GPIO1)"
+        }
+      ];
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const wiresLayer = document.getElementById("wires-layer");
+      const internalZone = document.getElementById("internal-15-zone");
+      const internalBox = document.getElementById("internal-15-box");
+      const readoutText = document.getElementById("readout-text");
+      const readoutBadge = document.getElementById("readout-badge");
+      const btnStandalone = document.getElementById("btn-mode-standalone");
+      const btnWatering = document.getElementById("btn-mode-watering");
+      const btnReset = document.getElementById("btn-reset");
+      const btnTheme = document.getElementById("btn-theme");
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function buildWirePath(startX, startY, endX, endY, lane) {
+        if (lane === "direct") {
+          const midX = (startX + endX) / 2;
+          return `M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`;
+        }
+        if (lane === "top-outer") {
+          return `M ${startX} ${startY} C 24 ${startY}, 24 28, 128 28 L 222 28 C 280 28, 300 ${endY}, ${endX} ${endY}`;
+        }
+        if (lane === "top-inner") {
+          return `M ${startX} ${startY} C 38 ${startY}, 38 38, 128 38 L 220 38 C 272 38, 298 ${endY}, ${endX} ${endY}`;
+        }
+        if (lane === "bottom-inner") {
+          return `M ${startX} ${startY} C 46 ${startY}, 46 274, 140 274 L 226 274 C 284 274, 304 ${endY}, ${endX} ${endY}`;
+        }
+        if (lane === "bottom-mid") {
+          return `M ${startX} ${startY} C 36 ${startY}, 36 282, 140 282 L 232 282 C 292 282, 312 ${endY}, ${endX} ${endY}`;
+        }
+        return `M ${startX} ${startY} C 24 ${startY}, 24 290, 140 290 L 238 290 C 302 290, 320 ${endY}, ${endX} ${endY}`;
+      }
+
+      function getWireState(w) {
+        if (w.id !== "DC") {
+          return {
+            c3Pin: w.c3Pin,
+            c3X: w.c3X,
+            c3Y: w.c3Y,
+            lane: w.routeLane,
+            dupontTip: w.dupontTip
+          };
+        }
+        if (currentMode === MODE_WATERING) {
+          return {
+            c3Pin: w.c3PinWatering,
+            c3X: w.c3XWatering,
+            c3Y: w.c3YWatering,
+            lane: w.routeLaneWatering,
+            dupontTip: w.dupontTipWatering
+          };
+        }
+        return {
+          c3Pin: w.c3PinStandalone,
+          c3X: w.c3XStandalone,
+          c3Y: w.c3YStandalone,
+          lane: w.routeLaneStandalone,
+          dupontTip: w.dupontTipStandalone
+        };
+      }
+
+      function updatePinHighlights() {
+        const pin5 = document.getElementById("pin-GPIO5");
+        const lbl5 = document.getElementById("lbl-GPIO5");
+        const pin0 = document.getElementById("pin-GPIO0");
+        const lbl0 = document.getElementById("lbl-GPIO0");
+        const pin4 = document.getElementById("pin-GPIO4");
+        const lbl4 = document.getElementById("lbl-GPIO4");
+
+        if (currentMode === MODE_WATERING) {
+          pin5.setAttribute("stroke", "#f59e0b");
+          lbl5.textContent = "IO5·泵";
+          lbl5.setAttribute("fill", "#fbbf24");
+
+          pin4.setAttribute("stroke", "#f59e0b");
+          lbl4.textContent = "IO4·湿";
+          lbl4.setAttribute("fill", "#fbbf24");
+
+          pin0.setAttribute("r", "5");
+          pin0.setAttribute("stroke", "#10b981");
+          pin0.setAttribute("stroke-width", "2");
+          lbl0.setAttribute("fill", "#6ee7b7");
+          lbl0.setAttribute("font-weight", "700");
+        } else {
+          pin5.setAttribute("stroke", "#10b981");
+          lbl5.textContent = "GPIO5";
+          lbl5.setAttribute("fill", "#6ee7b7");
+
+          pin4.setAttribute("stroke", "#78350f");
+          lbl4.textContent = "GPIO4";
+          lbl4.setAttribute("fill", "#a1a1aa");
+
+          pin0.setAttribute("r", "4.5");
+          pin0.setAttribute("stroke", "#78350f");
+          pin0.setAttribute("stroke-width", "1");
+          lbl0.setAttribute("fill", "#a1a1aa");
+          lbl0.setAttribute("font-weight", "400");
+        }
+      }
+
+      function render() {
+        wiresLayer.innerHTML = "";
+        updatePinHighlights();
+
+        WIRES.forEach((w, idx) => {
+          const st = getWireState(w);
+          const phY = PH_START_Y + idx * PH_STEP_Y;
+          const isSelected = selectedId === w.id;
+          const isDimmed = selectedId !== null && !isSelected;
+
+          const g = createSvgEl("g", {
+            class: "wire-group" + (isDimmed ? " dimmed" : ""),
+            "data-id": w.id
+          });
+
+          const dupontCapX = st.c3X === 76 ? 67 : 199;
+          g.appendChild(
+            createSvgEl("rect", {
+              x: dupontCapX,
+              y: st.c3Y - 6,
+              width: 11,
+              height: 12,
+              rx: 2,
+              fill: "#09090b",
+              stroke: w.color,
+              "stroke-width": isSelected ? 2 : 1.3
+            })
+          );
+
+          const dWire = buildWirePath(
+            st.c3X === 76 ? 67 : 210,
+            st.c3Y,
+            378,
+            phY,
+            st.lane
+          );
+          g.appendChild(
+            createSvgEl("path", {
+              d: dWire,
+              fill: "none",
+              stroke: "transparent",
+              "stroke-width": 13
+            })
+          );
+          g.appendChild(
+            createSvgEl("path", {
+              d: dWire,
+              fill: "none",
+              stroke: w.color,
+              "stroke-width": isSelected ? 4.2 : 2.8,
+              "stroke-linecap": "round",
+              class: "wire-path" + (isSelected ? " active-glow" : "")
+            })
+          );
+
+          g.appendChild(
+            createSvgEl("rect", {
+              x: 378,
+              y: phY - 9,
+              width: 82,
+              height: 18,
+              rx: 4,
+              fill: w.color,
+              stroke: isSelected ? "#ffffff" : "none",
+              "stroke-width": isSelected ? 1.5 : 0
+            })
+          );
+          const pillLabel = createSvgEl("text", {
+            x: 419,
+            y: phY + 4,
+            "text-anchor": "middle",
+            "font-size": "12",
+            "font-weight": "700",
+            fill: w.pillText
+          });
+          pillLabel.textContent = `#${w.num} ${w.id}`;
+          g.appendChild(pillLabel);
+
+          g.appendChild(
+            createSvgEl("line", {
+              x1: 460,
+              y1: phY,
+              x2: 498,
+              y2: phY,
+              stroke: w.color,
+              "stroke-width": isSelected ? 4 : 2.6
+            })
+          );
+          g.appendChild(
+            createSvgEl("circle", {
+              cx: 482,
+              cy: phY,
+              r: 3.5,
+              fill: "#94a3b8",
+              stroke: "#334155",
+              "stroke-width": 1
+            })
+          );
+
+          if (w.id === "VCC") {
+            g.appendChild(
+              createSvgEl("path", {
+                d: `M 498 ${phY} L 692 ${phY} M 668 ${phY} L 678 ${phY + 9} L 692 ${phY + 9}`,
+                fill: "none",
+                stroke: isSelected ? "#fca5a5" : "#93c5fd",
+                "stroke-width": isSelected ? 3 : 2
+              })
+            );
+            g.appendChild(
+              createSvgEl("circle", {
+                cx: 668,
+                cy: phY,
+                r: 3,
+                fill: isSelected ? "#fca5a5" : "#fbbf24"
+              })
+            );
+          } else {
+            g.appendChild(
+              createSvgEl("line", {
+                x1: 498,
+                y1: phY,
+                x2: 692,
+                y2: phY,
+                stroke: isSelected ? w.color : "#93c5fd",
+                "stroke-width": isSelected ? 3 : 2
+              })
+            );
+          }
+
+          const fpcTxt = createSvgEl("text", {
+            x: 660,
+            y: phY + 4,
+            "text-anchor": "end",
+            "font-size": "12",
+            "font-weight": isSelected ? "700" : "500",
+            fill: isSelected ? "#fde047" : "#e0f2fe"
+          });
+          fpcTxt.textContent = w.fpcLabel;
+          g.appendChild(fpcTxt);
+
+          g.addEventListener("click", () => {
+            selectedId = selectedId === w.id ? null : w.id;
+            updateReadout();
+            render();
+          });
+
+          wiresLayer.appendChild(g);
+        });
+
+        if (selectedId && selectedId !== "INTERNAL15") {
+          internalZone.classList.add("dimmed");
+        } else {
+          internalZone.classList.remove("dimmed");
+        }
+        internalBox.setAttribute(
+          "stroke-width",
+          selectedId === "INTERNAL15" ? "2.5" : "1.4"
+        );
+      }
+
+      function updateReadout() {
+        if (selectedId === "INTERNAL15") {
+          readoutText.textContent =
+            "板内消化 15 脚：Pin 2~3（电感/MOS 升压）、Pin 5/18/20~24（±15~20V 高压电容）、Pin 8（BS1 固定 4线SPI）、Pin 1/4/6/7/19（空脚/测温/OTP）全部在蓝板内闭环，无需接 C3。";
+          readoutBadge.textContent = "蓝板帮 C3 扛下了升压电路";
+          return;
+        }
+        if (selectedId) {
+          const w = WIRES.find((item) => item.id === selectedId);
+          const st = getWireState(w);
+          readoutText.textContent = `${st.dupontTip} ｜ ${w.fpcNote}`;
+          readoutBadge.textContent = `C3 ${st.c3Pin} ↔ PH2.0 #${w.num} ↔ ${w.fpcLabel}`;
+          return;
+        }
+        readoutText.textContent =
+          currentMode === MODE_WATERING
+            ? "自动浇水共存模式：保留 GPIO4(土壤湿度) 与 GPIO5(水泵)，屏幕 DC 改接空闲的 GPIO0。"
+            : "点击任意一根彩色杜邦线或右侧「板内消化 15 脚」区，核对 24-pin 排线如何变成 8 根杜邦线直插 ESP32-C3。";
+        readoutBadge.textContent =
+          currentMode === MODE_WATERING
+            ? "GPIO4 / GPIO5 已避让"
+            : "共 8 根杜邦线 · 占 C3 半数引脚";
+      }
+
+      internalZone.addEventListener("click", () => {
+        selectedId = selectedId === "INTERNAL15" ? null : "INTERNAL15";
+        updateReadout();
+        render();
+      });
+
+      function setMode(mode) {
+        currentMode = mode;
+        btnStandalone.classList.toggle("active", mode === MODE_STANDALONE);
+        btnWatering.classList.toggle("active", mode === MODE_WATERING);
+        updateReadout();
+        render();
+      }
+
+      function toggleTheme() {
+        const root = document.documentElement;
+        const isDark =
+          root.getAttribute("data-theme") === "dark" ||
+          (!root.hasAttribute("data-theme") &&
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        root.setAttribute("data-theme", isDark ? "light" : "dark");
+      }
+
+      btnStandalone.addEventListener("click", () => setMode(MODE_STANDALONE));
+      btnWatering.addEventListener("click", () => setMode(MODE_WATERING));
+      btnReset.addEventListener("click", () => {
+        selectedId = null;
+        updateReadout();
+        render();
+      });
+      btnTheme.addEventListener("click", toggleTheme);
+
+      render();
+      updateReadout();
+    })();
+  </script>
+</body>
+</html>
